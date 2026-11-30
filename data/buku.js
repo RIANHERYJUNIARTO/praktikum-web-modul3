@@ -70,7 +70,7 @@ export const daftarBuku = [
     judul: '37262-MDPL',
     penulis: 'Hery Noddle',
     kategori: 'romance',
-    tahun: 2024,
+    tahun: 2025,
     status: 'Tersedia',
     ikon: '📔',
     ringkasan: 'Perjalanan cinta dua insan yang saling mencintai namun terhalang oleh jarak dan waktu, menguji kesetiaan dan ketulusan hati mereka.',
