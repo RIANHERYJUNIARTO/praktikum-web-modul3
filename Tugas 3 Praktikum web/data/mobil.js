@@ -20,7 +20,7 @@ export const daftarMobil = [
     nama: 'Koenigsegg Jesko Absolut',
     merek: 'Koenigsegg',
     kategori: 'Megacar',
-    tahun: 2024,
+    tahun: 2025,
     harga: 'Rp 52,0 Miliar',
     tenaga: '1.600 HP (E85)',
     topSpeed: '500+ km/jam (Simulasi)',
