@@ -13,6 +13,8 @@ export default function KatalogMenuClient() {
   const [harga, setHarga] = useState('');
   const [loading, setLoading] = useState(true);
   const [pesanError, setPesanError] = useState('');
+  const [idEdit, setIdEdit] = useState(null);
+  const [hargaEdit, setHargaEdit] = useState('');
 
   async function muatMenu(kata = cari, kat = filterKategori) {
     setLoading(true);
@@ -83,6 +85,42 @@ export default function KatalogMenuClient() {
 
   async function handleHapus(id) {
     await fetch(`/api/menu/${id}`, { method: 'DELETE' });
+    muatMenu(cari, filterKategori);
+  }
+
+  function mulaiEdit(menu) {
+    setIdEdit(menu.id);
+    setHargaEdit(String(menu.harga));
+  }
+
+  function batalEdit() {
+    setIdEdit(null);
+    setHargaEdit('');
+  }
+
+  async function handleSimpanHarga(id) {
+    setPesanError('');
+
+    // Input HTML itu string, API cuma nerima number
+    const hargaBaru = Number(hargaEdit);
+    if (!hargaBaru || hargaBaru <= 0) {
+      setPesanError('Harga baru harus lebih dari 0.');
+      return;
+    }
+
+    const res = await fetch(`/api/menu/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ harga: hargaBaru }),
+    });
+
+    if (!res.ok) {
+      const json = await res.json();
+      setPesanError(json.pesan || 'Gagal mengubah harga.');
+      return;
+    }
+
+    batalEdit();
     muatMenu(cari, filterKategori);
   }
 
@@ -230,23 +268,57 @@ export default function KatalogMenuClient() {
                   </span>
                 </div>
                 <h3 className="mt-1 text-base font-bold text-stone-900">{menu.nama}</h3>
-                <p className="text-sm font-semibold text-stone-700">
-                  Rp {menu.harga.toLocaleString('id-ID')}
-                </p>
+                {idEdit === menu.id ? (
+                  <input
+                    type="number"
+                    value={hargaEdit}
+                    onChange={(e) => setHargaEdit(e.target.value)}
+                    className="mt-1 w-full rounded-lg border border-stone-300 bg-stone-50 px-3 py-1.5 text-sm"
+                  />
+                ) : (
+                  <p className="text-sm font-semibold text-stone-700">
+                    Rp {menu.harga.toLocaleString('id-ID')}
+                  </p>
+                )}
               </div>
-              <div className="flex gap-2 border-t border-stone-100 pt-3">
-                <button
-                  onClick={() => handleToggleStatus(menu)}
-                  className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold text-stone-800 hover:bg-stone-50"
-                >
-                  {menu.tersedia ? 'Tandai Habis (PATCH)' : 'Tandai Tersedia (PATCH)'}
-                </button>
-                <button
-                  onClick={() => handleHapus(menu.id)}
-                  className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100"
-                >
-                  Hapus (DELETE)
-                </button>
+              <div className="flex flex-wrap gap-2 border-t border-stone-100 pt-3">
+                {idEdit === menu.id ? (
+                  <>
+                    <button
+                      onClick={() => handleSimpanHarga(menu.id)}
+                      className="rounded-lg bg-stone-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-stone-800"
+                    >
+                      Simpan Harga
+                    </button>
+                    <button
+                      onClick={batalEdit}
+                      className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold text-stone-800 hover:bg-stone-50"
+                    >
+                      Batal
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      onClick={() => mulaiEdit(menu)}
+                      className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold text-stone-800 hover:bg-stone-50"
+                    >
+                      Edit Harga (PATCH)
+                    </button>
+                    <button
+                      onClick={() => handleToggleStatus(menu)}
+                      className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold text-stone-800 hover:bg-stone-50"
+                    >
+                      {menu.tersedia ? 'Tandai Habis (PATCH)' : 'Tandai Tersedia (PATCH)'}
+                    </button>
+                    <button
+                      onClick={() => handleHapus(menu.id)}
+                      className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100"
+                    >
+                      Hapus (DELETE)
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           ))}
