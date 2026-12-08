@@ -3,14 +3,11 @@
 import { useEffect, useState } from 'react';
 
 const KATEGORI_LIST = ['Semua', 'Riding Gear', 'Aksesoris', 'Tools'];
-const FOTO_CADANGAN = '/Intercome.jpg';
-
-function formatPathGambar(input) {
-  const teks = (input || '').trim();
-  if (!teks) return FOTO_CADANGAN;
-  if (teks.startsWith('/') || teks.startsWith('http')) return teks;
-  return '/' + teks;
-}
+const FOTO_BAWAAN = [
+  '/Knalpot.jpg',
+  '/Intercome.jpg',
+  '/Velg-baru.jpg',
+];
 
 export default function InventarisClient() {
   const [daftarGear, setDaftarGear] = useState([]);
@@ -21,7 +18,7 @@ export default function InventarisClient() {
   const [kategori, setKategori] = useState('Riding Gear');
   const [harga, setHarga] = useState('');
   const [stok, setStok] = useState('');
-  const [namaFile, setNamaFile] = useState('');
+  const [gambar, setGambar] = useState('');
   const [deskripsi, setDeskripsi] = useState('');
 
   const [loading, setLoading] = useState(true);
@@ -54,6 +51,8 @@ export default function InventarisClient() {
     e.preventDefault();
     setPesanError('');
 
+    const fotoDefault = FOTO_BAWAAN[daftarGear.length % FOTO_BAWAAN.length];
+
     const res = await fetch('/api/gear', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -62,7 +61,7 @@ export default function InventarisClient() {
         kategori,
         harga: harga || 'Rp 350.000',
         stok: Number(stok),
-        gambar: formatPathGambar(namaFile),
+        gambar: gambar.trim() || fotoDefault,
         deskripsi,
       }),
     });
@@ -76,22 +75,19 @@ export default function InventarisClient() {
     setNama('');
     setHarga('');
     setStok('');
-    setNamaFile('');
+    setGambar('');
     setDeskripsi('');
     muatGear(cari, filterKategori);
   }
 
   async function handleGantiFoto(item) {
-    const fileBaru = window.prompt(
-      'Ketik nama file foto di folder public (contoh: velg-baru.jpg):',
-      item.gambar.replace('/', '')
-    );
-    if (!fileBaru || !fileBaru.trim()) return;
+    const indeksBerikutnya = (FOTO_BAWAAN.indexOf(item.gambar) + 1) % FOTO_BAWAAN.length;
+    const fotoBaru = FOTO_BAWAAN[indeksBerikutnya];
 
     await fetch('/api/gear/' + item.id, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ gambar: formatPathGambar(fileBaru) }),
+      body: JSON.stringify({ gambar: fotoBaru }),
     });
     muatGear(cari, filterKategori);
   }
@@ -115,13 +111,13 @@ export default function InventarisClient() {
       <div className="rounded-xl bg-white p-5 shadow-sm border border-slate-200">
         <h1 className="text-xl font-bold text-slate-900">Etalase Riding Gear &amp; Aksesoris</h1>
         <p className="text-sm text-slate-500 mt-1">
-          Simpan foto ke folder <code className="bg-slate-100 px-1.5 py-0.5 rounded text-xs">public</code> lalu ketik nama filenya di bawah
+          Kelola daftar perlengkapan berkendara — kosongkan URL foto untuk memakai foto bawaan otomatis
         </p>
 
         <form onSubmit={handleTambah} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <input
             type="text"
-            placeholder="Nama gear (mis. Velg Racing)..."
+            placeholder="Nama gear (mis. Jaket Riding Mesh)..."
             value={nama}
             onChange={(e) => setNama(e.target.value)}
             className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-amber-500 focus:outline-none"
@@ -151,9 +147,9 @@ export default function InventarisClient() {
           />
           <input
             type="text"
-            placeholder="Nama file di public (mis. velg-baru.jpg)..."
-            value={namaFile}
-            onChange={(e) => setNamaFile(e.target.value)}
+            placeholder="URL foto (opsional, kosongkan untuk foto bawaan)..."
+            value={gambar}
+            onChange={(e) => setGambar(e.target.value)}
             className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-amber-500 focus:outline-none sm:col-span-2"
           />
           <input
@@ -231,10 +227,10 @@ export default function InventarisClient() {
               <div>
                 <div className="h-44 w-full bg-slate-100 overflow-hidden relative">
                   <img
-                    src={item.gambar || FOTO_CADANGAN}
+                    src={item.gambar || FOTO_BAWAAN[0]}
                     alt={item.nama}
                     onError={(e) => {
-                      e.currentTarget.src = FOTO_CADANGAN;
+                      e.currentTarget.src = FOTO_BAWAAN[0];
                     }}
                     className="h-full w-full object-cover"
                   />

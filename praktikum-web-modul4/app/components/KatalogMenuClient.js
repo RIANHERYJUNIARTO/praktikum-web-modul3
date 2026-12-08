@@ -13,8 +13,6 @@ export default function KatalogMenuClient() {
   const [harga, setHarga] = useState('');
   const [loading, setLoading] = useState(true);
   const [pesanError, setPesanError] = useState('');
-  const [idEdit, setIdEdit] = useState(null);
-  const [hargaEdit, setHargaEdit] = useState('');
 
   async function muatMenu(kata = cari, kat = filterKategori) {
     setLoading(true);
@@ -26,7 +24,6 @@ export default function KatalogMenuClient() {
 
       const res = await fetch(`/api/menu?${params.toString()}`);
       if (!res.ok) throw new Error('Gagal memuat daftar menu.');
-
       const json = await res.json();
       setDaftarMenu(json.data);
     } catch (err) {
@@ -37,38 +34,22 @@ export default function KatalogMenuClient() {
   }
 
   useEffect(() => {
-    async function ambilAwal() {
-      try {
-        const res = await fetch('/api/menu');
-        if (!res.ok) throw new Error('Gagal memuat daftar menu.');
-
-        const json = await res.json();
-        setDaftarMenu(json.data);
-      } catch (err) {
-        setPesanError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-    ambilAwal();
+    muatMenu('', 'Semua');
   }, []);
 
   async function handleTambah(e) {
     e.preventDefault();
     setPesanError('');
-
     const res = await fetch('/api/menu', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ nama, kategori, harga: Number(harga) }),
     });
     const json = await res.json();
-
     if (!res.ok) {
       setPesanError(json.pesan || 'Gagal menambahkan menu.');
       return;
     }
-
     setNama('');
     setHarga('');
     muatMenu(cari, filterKategori);
@@ -83,44 +64,25 @@ export default function KatalogMenuClient() {
     muatMenu(cari, filterKategori);
   }
 
-  async function handleHapus(id) {
-    await fetch(`/api/menu/${id}`, { method: 'DELETE' });
-    muatMenu(cari, filterKategori);
-  }
-
-  function mulaiEdit(menu) {
-    setIdEdit(menu.id);
-    setHargaEdit(String(menu.harga));
-  }
-
-  function batalEdit() {
-    setIdEdit(null);
-    setHargaEdit('');
-  }
-
-  async function handleSimpanHarga(id) {
-    setPesanError('');
-
-    // Input HTML itu string, API cuma nerima number
-    const hargaBaru = Number(hargaEdit);
+  async function handleEditHarga(menu) {
+    const input = window.prompt(`Masukkan harga baru untuk ${menu.nama}:`, menu.harga);
+    if (input === null) return;
+    const hargaBaru = Number(input);
     if (!hargaBaru || hargaBaru <= 0) {
-      setPesanError('Harga baru harus lebih dari 0.');
+      alert('Harga harus berupa angka lebih dari 0.');
       return;
     }
 
-    const res = await fetch(`/api/menu/${id}`, {
+    await fetch(`/api/menu/${menu.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ harga: hargaBaru }),
     });
+    muatMenu(cari, filterKategori);
+  }
 
-    if (!res.ok) {
-      const json = await res.json();
-      setPesanError(json.pesan || 'Gagal mengubah harga.');
-      return;
-    }
-
-    batalEdit();
+  async function handleHapus(id) {
+    await fetch(`/api/menu/${id}`, { method: 'DELETE' });
     muatMenu(cari, filterKategori);
   }
 
@@ -128,14 +90,11 @@ export default function KatalogMenuClient() {
 
   return (
     <div className="space-y-6">
-      {/* Ringkasan KPI */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-stone-900">
-            Manajemen Menu KopiKampus
-          </h1>
+          <h1 className="text-2xl font-bold text-stone-900">Manajemen Menu KopiKampus</h1>
           <p className="text-sm text-stone-600">
-            Kelola daftar minuman dan camilan melalui Route Handler /api/menu.
+            Kelola daftar minuman dan camilan melalui Route Handler /api/menu
           </p>
         </div>
         <div className="flex gap-3">
@@ -148,22 +107,14 @@ export default function KatalogMenuClient() {
             <div className="text-[11px] font-semibold text-stone-500">TERSEDIA</div>
           </div>
           <div className="rounded-xl border border-stone-200 bg-white px-4 py-2 text-center">
-            <div className="text-lg font-bold text-stone-900">
-              {daftarMenu.length - totalTersedia}
-            </div>
+            <div className="text-lg font-bold text-stone-900">{daftarMenu.length - totalTersedia}</div>
             <div className="text-[11px] font-semibold text-stone-500">HABIS</div>
           </div>
         </div>
       </div>
 
-      {/* Form Tambah Menu */}
-      <form
-        onSubmit={handleTambah}
-        className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm space-y-3"
-      >
-        <h2 className="text-sm font-bold text-stone-900">
-          Tambah Menu Baru (POST /api/menu)
-        </h2>
+      <form onSubmit={handleTambah} className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm space-y-3">
+        <h2 className="text-sm font-bold text-stone-900">Tambah Menu Baru (POST /api/menu)</h2>
         <div className="grid gap-3 md:grid-cols-4">
           <input
             type="text"
@@ -197,7 +148,6 @@ export default function KatalogMenuClient() {
         </div>
       </form>
 
-      {/* Pencarian & Filter Kategori */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-1 gap-2">
           <input
@@ -240,7 +190,6 @@ export default function KatalogMenuClient() {
         </p>
       )}
 
-      {/* Daftar Kartu Menu */}
       {loading ? (
         <p className="text-sm text-stone-500">Memuat data dari /api/menu...</p>
       ) : daftarMenu.length === 0 ? (
@@ -254,71 +203,39 @@ export default function KatalogMenuClient() {
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase text-stone-500">
-                    {menu.kategori}
-                  </span>
+                  <span className="text-xs font-bold uppercase text-stone-500">{menu.kategori}</span>
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                      menu.tersedia
-                        ? 'bg-green-100 text-green-800'
-                        : 'bg-amber-100 text-amber-800'
+                      menu.tersedia ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'
                     }`}
                   >
                     {menu.tersedia ? 'Tersedia' : 'Habis'}
                   </span>
                 </div>
                 <h3 className="mt-1 text-base font-bold text-stone-900">{menu.nama}</h3>
-                {idEdit === menu.id ? (
-                  <input
-                    type="number"
-                    value={hargaEdit}
-                    onChange={(e) => setHargaEdit(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-stone-300 bg-stone-50 px-3 py-1.5 text-sm"
-                  />
-                ) : (
-                  <p className="text-sm font-semibold text-stone-700">
-                    Rp {menu.harga.toLocaleString('id-ID')}
-                  </p>
-                )}
+                <p className="text-sm font-semibold text-stone-700">
+                  Rp {menu.harga.toLocaleString('id-ID')}
+                </p>
               </div>
               <div className="flex flex-wrap gap-2 border-t border-stone-100 pt-3">
-                {idEdit === menu.id ? (
-                  <>
-                    <button
-                      onClick={() => handleSimpanHarga(menu.id)}
-                      className="rounded-lg bg-stone-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-stone-800"
-                    >
-                      Simpan Harga
-                    </button>
-                    <button
-                      onClick={batalEdit}
-                      className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold text-stone-800 hover:bg-stone-50"
-                    >
-                      Batal
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <button
-                      onClick={() => mulaiEdit(menu)}
-                      className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold text-stone-800 hover:bg-stone-50"
-                    >
-                      Edit Harga (PATCH)
-                    </button>
-                    <button
-                      onClick={() => handleToggleStatus(menu)}
-                      className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold text-stone-800 hover:bg-stone-50"
-                    >
-                      {menu.tersedia ? 'Tandai Habis (PATCH)' : 'Tandai Tersedia (PATCH)'}
-                    </button>
-                    <button
-                      onClick={() => handleHapus(menu.id)}
-                      className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100"
-                    >
-                      Hapus (DELETE)
-                    </button>
-                  </>
-                )}
+                <button
+                  onClick={() => handleEditHarga(menu)}
+                  className="rounded-lg border border-blue-300 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-800 hover:bg-blue-100"
+                >
+                  Edit Harga (PATCH)
+                </button>
+                <button
+                  onClick={() => handleToggleStatus(menu)}
+                  className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold text-stone-800 hover:bg-stone-50"
+                >
+                  {menu.tersedia ? 'Tandai Habis (PATCH)' : 'Tandai Tersedia (PATCH)'}
+                </button>
+                <button
+                  onClick={() => handleHapus(menu.id)}
+                  className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100"
+                >
+                  Hapus (DELETE)
+                </button>
               </div>
             </div>
           ))}
