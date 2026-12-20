@@ -1,19 +1,36 @@
-// src/components/TaskList.jsx (Hasil Vibe Coding Terverifikasi)
+// src/components/TaskList.jsx (Iterasi 3 — Filter Status + Pencarian)
 import { useState } from 'react';
 
 function TaskList({ tasks, onToggleTask, onDeleteTask }) {
   const [filter, setFilter] = useState('Semua');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const filteredTasks = tasks.filter((task) => {
-    if (filter === 'Aktif') return !task.completed;
-    if (filter === 'Selesai') return task.completed;
-    return true;
+    const matchesStatus =
+      filter === 'Aktif'
+        ? !task.completed
+        : filter === 'Selesai'
+        ? task.completed
+        : true;
+    const matchesSearch = task.title
+      .toLowerCase()
+      .includes(searchQuery.trim().toLowerCase());
+    return matchesStatus && matchesSearch;
   });
 
   const completedCount = tasks.filter((t) => t.completed).length;
 
   return (
     <div>
+      <input
+        className="input"
+        type="text"
+        placeholder="Cari judul tugas..."
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+        style={{ width: '100%', marginBottom: '12px' }}
+      />
+
       <div className="baris" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
         <div className="baris">
           {['Semua', 'Aktif', 'Selesai'].map((status) => (
@@ -33,7 +50,11 @@ function TaskList({ tasks, onToggleTask, onDeleteTask }) {
       </div>
 
       {filteredTasks.length === 0 ? (
-        <p className="kosong">Tidak ada tugas pada kategori ini.</p>
+        <p className="kosong">
+          {searchQuery.trim()
+            ? 'Tidak ada tugas yang cocok dengan pencarian.'
+            : 'Tidak ada tugas pada kategori ini.'}
+        </p>
       ) : (
         <ul className="daftar-tugas">
           {filteredTasks.map((task) => (
