@@ -38,9 +38,20 @@ function TransactionList({
   const [categoryFilter, setCategoryFilter] = useState('Semua');
   const [searchQuery, setSearchQuery] = useState('');
 
+  const isFilterActive =
+    typeFilter !== 'Semua' ||
+    categoryFilter !== 'Semua' ||
+    searchQuery.trim() !== '';
+
   const handleTypeFilter = (value) => {
     setTypeFilter(value);
     setCategoryFilter('Semua');
+  };
+
+  const handleResetFilter = () => {
+    setTypeFilter('Semua');
+    setCategoryFilter('Semua');
+    setSearchQuery('');
   };
 
   const filteredTransactions = transactions
@@ -62,7 +73,15 @@ function TransactionList({
 
   return (
     <section className="kartu">
-      <h2>Riwayat Transaksi</h2>
+      <div className="header-riwayat">
+        <h2>Riwayat Transaksi</h2>
+        {transactions.length > 0 && (
+          <p className="info-jumlah">
+            Menampilkan {filteredTransactions.length} dari {transactions.length}{' '}
+            transaksi
+          </p>
+        )}
+      </div>
 
       <input
         type="text"
@@ -89,19 +108,30 @@ function TransactionList({
           ))}
         </div>
 
-        <select
-          className="input"
-          value={categoryFilter}
-          onChange={(e) => setCategoryFilter(e.target.value)}
-          style={{ width: 'auto', minWidth: '150px' }}
-        >
-          <option value="Semua">Semua Kategori</option>
-          {SEMUA_KATEGORI[typeFilter].map((kat) => (
-            <option key={kat} value={kat}>
-              {kat}
-            </option>
-          ))}
-        </select>
+        <div className="grup-filter-kanan">
+          <select
+            className="input"
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            style={{ width: 'auto', minWidth: '150px' }}
+          >
+            <option value="Semua">Semua Kategori</option>
+            {SEMUA_KATEGORI[typeFilter].map((kat) => (
+              <option key={kat} value={kat}>
+                {kat}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            className="tombol tombol-reset"
+            onClick={handleResetFilter}
+            disabled={!isFilterActive}
+          >
+            Reset Filter
+          </button>
+        </div>
       </div>
 
       {filteredTransactions.length === 0 ? (
