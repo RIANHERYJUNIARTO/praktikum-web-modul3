@@ -56,7 +56,7 @@ function App() {
     <main className="wadah">
       <header className="header-app">
         <h1>Catatan Keuangan Pribadi</h1>
-        <p>Pantau saldo, pemasukan, dan pengeluaran harian langsung di browser.</p>
+        <p>Kelola pemasukan dan pengeluaran harianmu dengan mudah di browser.</p>
       </header>
 
       <SummaryCards transactions={transactions} />
