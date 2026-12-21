@@ -28,6 +28,19 @@ function formatTanggal(dateStr) {
   });
 }
 
+function escapeCsvValue(value) {
+  const stringValue = String(value ?? '');
+  return `"${stringValue.replace(/"/g, '""')}"`;
+}
+
+function getCsvFilename() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `catatan-keuangan-${year}-${month}-${day}.csv`;
+}
+
 function TransactionList({
   transactions,
   onDeleteTransaction,
@@ -71,15 +84,51 @@ function TransactionList({
       return b.id - a.id;
     });
 
+  const handleExportCsv = () => {
+    if (filteredTransactions.length === 0) return;
+
+    const header = ['Tanggal', 'Keterangan', 'Jenis', 'Kategori', 'Nominal'];
+    const rows = filteredTransactions.map((item) => [
+      escapeCsvValue(item.date),
+      escapeCsvValue(item.title),
+      escapeCsvValue(item.type),
+      escapeCsvValue(item.category),
+      escapeCsvValue(item.amount),
+    ]);
+
+    const csvContent =
+      '\uFEFF' + [header.join(','), ...rows.map((row) => row.join(','))].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', getCsvFilename());
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <section className="kartu">
       <div className="header-riwayat">
         <h2>Riwayat Transaksi</h2>
         {transactions.length > 0 && (
-          <p className="info-jumlah">
-            Menampilkan {filteredTransactions.length} dari {transactions.length}{' '}
-            transaksi
-          </p>
+          <div className="grup-header-kanan">
+            <p className="info-jumlah">
+              Menampilkan {filteredTransactions.length} dari {transactions.length}{' '}
+              transaksi
+            </p>
+            <button
+              type="button"
+              className="tombol tombol-export"
+              onClick={handleExportCsv}
+              disabled={filteredTransactions.length === 0}
+            >
+              Export CSV
+            </button>
+          </div>
         )}
       </div>
 

@@ -337,3 +337,32 @@
     align-items: flex-start;
   }
 }
+.grup-header-kanan {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tombol-export {
+  background: #15803d;
+  color: #ffffff;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+.tombol-export:hover:not(:disabled) {
+  background: #166534;
+}
+
+.tombol-export:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .grup-header-kanan {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

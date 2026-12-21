@@ -26,6 +26,11 @@ Membantu pengguna mencatat pemasukan dan pengeluaran harian secara cepat, memant
 - Input pencarian teks (*case-insensitive*) berdasarkan keterangan transaksi.
 - Pesan kosong yang jelas saat tidak ada transaksi yang cocok.
 
+### Iterasi Lanjutan (Penyempurnaan Fitur)
+- **Edit Transaksi:** Pengguna dapat mengubah keterangan, nominal, jenis, kategori, dan tanggal transaksi yang sudah tersimpan beserta tombol **Batal**.
+- **Reset Filter & Penghitung (`fitur/reset-filter-dan-info`):** Menampilkan jumlah transaksi tersaring (`Menampilkan X dari Y transaksi`) dan tombol **Reset Filter**.
+- **Export CSV (`fitur/export-csv`):** Mengunduh daftar transaksi yang sedang tampil ke file `.csv` dengan dukungan karakter UTF-8.
+
 ## 3. Kontrak Struktur Data
 Setiap transaksi disimpan sebagai objek:
 ```json
