@@ -1,0 +1,291 @@
+.wadah {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 28px 16px 48px;
+}
+
+.header-app {
+  margin-bottom: 20px;
+}
+
+.header-app h1 {
+  font-size: 26px;
+  color: #0f172a;
+}
+
+.header-app p {
+  font-size: 14px;
+  color: #4b5563;
+  margin-top: 4px;
+}
+
+.kartu {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.kartu h2 {
+  font-size: 16px;
+  margin-bottom: 14px;
+  color: #1f2937;
+}
+
+.grid-ringkasan {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.kartu-ringkasan {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.kartu-ringkasan .label {
+  font-size: 12px;
+  color: #6b7280;
+  margin-bottom: 4px;
+}
+
+.kartu-ringkasan .nilai {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.nilai-saldo {
+  color: #1d4ed8;
+}
+
+.nilai-masuk {
+  color: #15803d;
+}
+
+.nilai-keluar {
+  color: #b91c1c;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 10px;
+}
+
+.form-baris {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.input {
+  padding: 9px 11px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #ffffff;
+  color: #111827;
+  width: 100%;
+}
+
+.input:focus {
+  outline: none;
+  border-color: #1d4ed8;
+}
+
+.tombol {
+  padding: 9px 16px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tombol-utama {
+  background: #1e3a8a;
+  color: #ffffff;
+}
+
+.tombol-utama:hover {
+  background: #1e40af;
+}
+
+.tombol-utama:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+
+.baris-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.grup-tombol {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tombol-filter {
+  background: #e5e7eb;
+  color: #1f2937;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.tombol-filter.aktif {
+  background: #1e3a8a;
+  color: #ffffff;
+}
+
+.tombol-hapus {
+  background: #dc2626;
+  color: #ffffff;
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.daftar-transaksi {
+  list-style: none;
+}
+
+.item-transaksi {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 0;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.item-transaksi:last-child {
+  border-bottom: none;
+}
+
+.info-transaksi {
+  flex: 1;
+  min-width: 0;
+}
+
+.judul-transaksi {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.meta-transaksi {
+  font-size: 12px;
+  color: #6b7280;
+  margin-top: 2px;
+}
+
+.nominal {
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.nominal-pemasukan {
+  color: #15803d;
+}
+
+.nominal-pengeluaran {
+  color: #b91c1c;
+}
+
+.badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.badge-pemasukan {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.badge-pengeluaran {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.kosong {
+  text-align: center;
+  color: #6b7280;
+  font-size: 14px;
+  padding: 18px 0;
+}
+
+.pesan-error {
+  color: #b91c1c;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+@media (max-width: 640px) {
+  .grid-ringkasan {
+    grid-template-columns: 1fr;
+  }
+
+  .form-grid,
+  .form-baris {
+    grid-template-columns: 1fr;
+  }
+}
+.grup-aksi-form {
+  display: flex;
+  gap: 8px;
+}
+
+.aksi-item {
+  display: flex;
+  gap: 6px;
+}
+
+.tombol-edit {
+  background: #d97706;
+  color: #ffffff;
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.tombol-edit:hover {
+  background: #b45309;
+}
+
+.tombol-batal {
+  background: #e5e7eb;
+  color: #1f2937;
+}
+
+.tombol-batal:hover {
+  background: #d1d5db;
+}
+
+.item-transaksi.sedang-edit {
+  background: #eff6ff;
+  border-radius: 8px;
+  padding: 11px 8px;
+  margin: 0 -8px;
+}
+
+@media (max-width: 640px) {
+  .grup-aksi-form .tombol {
+    flex: 1;
+  }
+
+  .item-transaksi {
+    flex-wrap: wrap;
+  }
+}
